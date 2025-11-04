@@ -32,7 +32,7 @@ libdriver_ltotape_la_SOURCES = ltotape.c  ltotape_diag.c  ltotape_platform.c
 libdriver_ltotape_la_DEPENDENCIES = $(top_srcdir)/messages/driver_ltotape_dat.o
 libdriver_ltotape_la_LIBADD = $(top_srcdir)/messages/driver_ltotape_dat.o
 libdriver_ltotape_la_CPPFLAGS = -I$(top_srcdir)/src @AM_CPPFLAGS@
-libdriver_ltotape_la_LDFLAGS = -avoid-version -module
+libdriver_ltotape_la_LDFLAGS = -avoid-version -module -lfuse
 
 install-exec-hook:
 	for f in $(lib_LTLIBRARIES); do rm -f $(libdir)/$$f; done

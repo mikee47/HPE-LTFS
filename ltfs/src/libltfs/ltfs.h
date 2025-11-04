@@ -130,6 +130,13 @@ extern "C" {
 #include "libltfs/arch/time_internal.h"
 #include "tape_ops.h"
 
+#ifndef TRUE
+#define TRUE 1
+#endif
+#ifndef FALSE
+#define FALSE 0
+#endif
+
 /* forward declarations from tape.h, tape_ops.h */
 struct tape_ops;
 struct device_data;
