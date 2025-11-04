@@ -1091,6 +1091,9 @@ int ltotape_load (void *device, struct tc_position *pos)
          /* media type comprises density code from the block descriptor + WORMM bit from mode data */
          mediatype = (int)buf[8] + ((int)(buf[18] & 0x01) << 8);
          switch (mediatype) {
+            case LTOMEDIATYPE_LTO10RWP  : pMediaName = "LTO10RWP";  status = 0;  break;
+            case LTOMEDIATYPE_LTO10RW   : pMediaName = "LTO10RW";   status = 0;  break;
+            case LTOMEDIATYPE_LTO10WORM : pMediaName = "LTO10WORM"; status = -1; break;
             case LTOMEDIATYPE_LTO9RW    : pMediaName = "LTO9RW";    status = 0;  break;
             case LTOMEDIATYPE_LTO9WORM  : pMediaName = "LTO9WORM";  status = -1; break;
             case LTOMEDIATYPE_LTO8RW    : pMediaName = "LTO8RW";    status = 0;  break;
@@ -1110,7 +1113,7 @@ int ltotape_load (void *device, struct tc_position *pos)
          }
 
          if (status < 0) {
-            ltfsmsg(LTFS_ERR, "20062E", pMediaName);
+            ltfsmsg(LTFS_ERR, "20062E", pMediaName, mediatype);
             return -LTFS_UNSUPPORTED_MEDIUM;
          }
 
@@ -1178,6 +1181,9 @@ int ltotape_ext_loadunload (void *device, struct tc_position *pos, bool load, bo
       /* media type comprises density code from the block descriptor + WORMM bit from mode data */
       mediatype = (int)buf[8] + ((int)(buf[18] & 0x01) << 8);
       switch (mediatype) {
+      case LTOMEDIATYPE_LTO10RWP:  pMediaName = "LTO10RWP";  status = 0;  break;
+      case LTOMEDIATYPE_LTO10RW:   pMediaName = "LTO10RW";   status = 0;  break;
+      case LTOMEDIATYPE_LTO10WORM: pMediaName = "LTO10WORM"; status = -1; break;
       case LTOMEDIATYPE_LTO9RW:    pMediaName = "LTO9RW";    status = 0;  break;
       case LTOMEDIATYPE_LTO9WORM:  pMediaName = "LTO9WORM";  status = -1; break;
       case LTOMEDIATYPE_LTO8RW:    pMediaName = "LTO8RW";    status = 0;  break;
@@ -1197,7 +1203,9 @@ int ltotape_ext_loadunload (void *device, struct tc_position *pos, bool load, bo
       }
 
       if (status < 0) {
-        ltfsmsg (LTFS_ERR, "20062E", pMediaName);
+        ltfsmsg (LTFS_ERR, "20062E", pMediaName, mediatype);
+        ltfsmsg(LTFS_DEBUG, "17325D", (int)buf[8], "Buf[8]");
+        ltfsmsg(LTFS_DEBUG, "17325D", ((int)(buf[18] & 0x01) << 8), "Buf[18] & 0x01 << 8");
         return -LTFS_UNSUPPORTED_MEDIUM;
       }
 
@@ -1631,7 +1639,7 @@ int ltotape_modeselect (void *device, unsigned char *buf, const size_t size)
   status = ltotape_scsiexec (sio);
 
   /* 01/3700 Mode select parameter is rounded by the drive (Should be ignored)*/
-  if (((sio->type == drive_lto7) || (sio->type == drive_lto8) || (sio->type == drive_lto9)) && (status == -EDEV_MODE_PARAMETER_ROUNDED)) {
+  if (((sio->type == drive_lto7) || (sio->type == drive_lto8) || (sio->type == drive_lto9) || (sio->type == drive_lto10)) && (status == -EDEV_MODE_PARAMETER_ROUNDED)) {
     status = 0;
 
   } else if (status == -EDEV_MODE_PARAMETER_ROUNDED) {
@@ -2175,16 +2183,23 @@ int ltotape_get_parameters (void *device, struct tc_drive_param *drive_param)
  * Set logical_write_protect to 1 if an LTO5RW tape inserted into an LTO7 or LTO8 drive
  * and logical_write_protect to 1 if an LTO6RW tape inserted into an LTO8 drive
  * and logical_write_protect to 1 if an LTO7RW tape inserted into an LTO9 drive
+ * and logical_write_protect to 1 if an LTO8RW or LTO9RW tape inserted into an LTO10 drive
  *
  * But note that this check is strictly only required for LTO5RW in LTO7; the other combos
  *  should be rejected by the drive itself.
  */
-  if ((drive_param->write_protect == false) && ((sio->type == drive_lto7) || (sio->type == drive_lto8) || (sio->type == drive_lto9))) {
+  if ((drive_param->write_protect == false) && ((sio->type == drive_lto7) || (sio->type == drive_lto8) || (sio->type == drive_lto9) || (sio->type == drive_lto10))) {
     status = ltotape_modesense (device, MODE_PAGE_MEDIUM_CONFIGURATION, TC_MP_PC_CURRENT, 0x00, buf, sizeof (buf));
     if (status == 0) {
       /* media type comprises density code from the block descriptor + WORMM bit from mode data */
       mediatype = (int)buf[8] + ((int)(buf[18] & 0x01) << 8);
       switch (mediatype) {
+      case LTOMEDIATYPE_LTO9RW: 
+      case LTOMEDIATYPE_LTO8RW:
+        if (sio->type == drive_lto10) {
+          drive_param->logical_write_protect = 1;
+        }
+        break;
       case LTOMEDIATYPE_LTO7RW:
         if (sio->type == drive_lto9) {
           drive_param->logical_write_protect = 1;
@@ -3123,7 +3138,7 @@ int ltotape_get_eod_status (void *device, int part)
    *   to the next part... 
    */
   drv = ((ltotape_scsi_io_type *)device)->type;
-  if ((drv != drive_lto7) && (drv != drive_lto8) && (drv != drive_lto9)) {
+  if ((drv != drive_lto7) && (drv != drive_lto8) && (drv != drive_lto9) && (drv != drive_lto10)) {
     if (parse_logPage (logdata, (uint16_t)VOLSTATS_VU_PGFMTVER, &param_size, buf, 2) == -1) {
       if (!done_report) {
         ltfsmsg (LTFS_DEBUG, "20097D");

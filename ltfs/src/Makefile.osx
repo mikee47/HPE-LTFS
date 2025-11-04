@@ -57,7 +57,7 @@
 ######################################################################################
 
 # LTFS version
-LTFS_VERSION = 3.5.0
+LTFS_VERSION = 3.6.0
 
 # Installation prefix
 PREFIX = /Library/Frameworks/LTFS.framework/Versions/Current/usr

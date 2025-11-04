@@ -125,7 +125,8 @@ function Main() {
     build_ltfs
     copy_ltfs_build
     packaging_binaries
-    packaging_source
+    echo "Removed from here the source tarball"
+    #packaging_source
 }
 
 Main $@

@@ -94,7 +94,7 @@ root:table {
 		20059D:string { "Backend %s: %llu" }
 		20060D:string { "Backend ReadPosition: Partition=%llu, LogObject=%llu, FMcount=%llu" }
 		20061D:string { "Backend %s: 0x%02X" }
-		20062E:string { "Unsupported cartridge type (%s)" }
+		20062E:string { "Unsupported cartridge type (%s) Media Type = %d" }
 		20063D:string { "Locate encountered EOD : ignoring sense data" }
 		20064E:string { "Locate failed (%d)" }
 		20065E:string { "Space: unrecognized type (%d)" }

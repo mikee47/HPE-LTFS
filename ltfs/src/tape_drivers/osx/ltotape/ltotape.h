@@ -71,6 +71,7 @@ typedef enum {
  */
 typedef enum {
    drive_unsupported,
+   drive_lto10,
    drive_lto9,
    drive_lto8,
    drive_lto7,
@@ -398,6 +399,9 @@ enum volstatvalues {
 /*
  * Tape medium type identifiers, comprised of the density code + WORM flag:
  */
+#define LTOMEDIATYPE_LTO10RWP   0x0063
+#define LTOMEDIATYPE_LTO10RW    0x0062 //TODO: be confirmed by spec
+#define LTOMEDIATYPE_LTO10WORM  0x0162 //TODO: be confirmed by spec
 #define LTOMEDIATYPE_LTO9RW     0x0060
 #define LTOMEDIATYPE_LTO9WORM   0x0160
 #define LTOMEDIATYPE_LTO8RW     0x005E

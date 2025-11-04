@@ -1,12 +1,12 @@
 # RPM specification file for HPE SOS.
-Summary: HPE StoreOpen Software (HPE-SOS) - Version 3.5.0
+Summary: HPE StoreOpen Software (HPE-SOS) - Version 3.6.0
 Name: HPE-SOS		
-Version: 3.5.0
-Release: 74
+Version: 3.6.0
+Release: 91
 Group: Util
 License: LGPL	
 Vendor: HPE
-Source0: HPE_SOS_3.5.0_BUILD74
+Source0: HPE_SOS_3.6.0_BUILD91
 Prereq: /sbin/ldconfig, /usr/bin/awk
 Requires:  fuse >= 2.8.4
 Requires:  libxml2 >= 2.6.16
